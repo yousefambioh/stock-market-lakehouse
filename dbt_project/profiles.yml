@@ -1,0 +1,12 @@
+stock_market:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('PG_HOST', 'localhost') }}"
+      port: 5432
+      user: lakehouse
+      password: lakehouse
+      dbname: stock_market
+      schema: public
+      threads: 4

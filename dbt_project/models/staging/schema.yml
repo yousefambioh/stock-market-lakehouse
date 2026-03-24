@@ -1,0 +1,73 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: stock_trades
+        description: "Raw stock trade events from Kafka via Flink consumer"
+        columns:
+          - name: trade_id
+            tests: [unique, not_null]
+          - name: ticker
+            tests: [not_null]
+          - name: price
+            tests: [not_null]
+          - name: volume
+            tests: [not_null]
+      - name: stock_quotes
+        description: "Bid/ask quote updates from Kafka"
+        columns:
+          - name: quote_id
+            tests: [unique, not_null]
+      - name: stock_orderbook
+        description: "Order book depth snapshots"
+
+models:
+  - name: stg_trades
+    description: "Cleaned and enriched stock trades with technical indicators"
+    columns:
+      - name: trade_id
+        tests: [unique, not_null]
+      - name: price
+        tests: [not_null]
+      - name: price_direction
+        tests:
+          - accepted_values:
+              values: ["up", "down", "flat"]
+      - name: volatility_tier
+        tests:
+          - accepted_values:
+              values: ["high", "medium", "low"]
+
+  - name: stg_quotes
+    description: "Cleaned bid/ask quotes with spread classification"
+    columns:
+      - name: quote_id
+        tests: [unique, not_null]
+      - name: spread_category
+        tests:
+          - accepted_values:
+              values: ["tight", "normal", "wide"]
+
+  - name: mart_ticker_daily
+    description: "Daily OHLCV + performance stats per ticker"
+    columns:
+      - name: ticker
+        tests: [not_null]
+      - name: trade_date
+        tests: [not_null]
+
+  - name: mart_sector_summary
+    description: "Sector-level aggregated market metrics"
+    columns:
+      - name: sector
+        tests: [not_null]
+
+  - name: mart_volatility_alerts
+    description: "Hourly volatility detection per ticker"
+    columns:
+      - name: alert_level
+        tests:
+          - accepted_values:
+              values: ["🔴 HIGH ALERT", "🟡 ELEVATED", "🟢 NORMAL"]

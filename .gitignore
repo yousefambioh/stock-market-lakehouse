@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.env
+
+# dbt
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+
+# Airflow
+airflow/logs/
+airflow.cfg
+airflow.db
+
+# Docker volumes
+minio_data/
+postgres_data/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
